@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+
+<sdf version="1.10">
+
+  <world name="road_world">
+
+    <plugin
+      filename="gz-sim-physics-system"
+      name="gz::sim::systems::Physics"/>
+
+    <plugin
+      filename="gz-sim-user-commands-system"
+      name="gz::sim::systems::UserCommands"/>
+
+    <plugin
+      filename="gz-sim-scene-broadcaster-system"
+      name="gz::sim::systems::SceneBroadcaster"/>
+
+    <gravity>0 0 -9.81</gravity>
+
+    <include>
+      <uri>model://road</uri>
+    </include>
+
+    <include>
+      <uri>model://vehicle</uri>
+      <name>vehicle</name>
+      <!-- <pose>0 0 0.44764 0 0 0</pose> -->
+      <!-- <pose>0 0 0 0 0 0</pose> -->
+      <pose>0 0 1.0976 0 0 0</pose>
+    </include>
+
+    <light name="sun" type="directional">
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+  </world>
+
+</sdf>

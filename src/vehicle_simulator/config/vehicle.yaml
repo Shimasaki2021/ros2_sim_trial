@@ -1,0 +1,28 @@
+vehicle:
+  name: vehicle
+  model_pose: [0, 0, 0.65, 0, 0, 0]
+  body:
+    size: [4.0, 1.8, 0.8]
+    mass: 1000.0
+    inertia: [350.0, 1500.0, 1600.0]
+    color: [0.1, 0.3, 0.8, 1.0]
+  wheels:
+    radius: 0.3
+    width: 0.18
+    mass: 15.0
+    inertia: [0.35, 0.675, 0.35]
+    color: [0.08, 0.08, 0.08, 1.0]
+    wheelbase: 2.5
+    track_width: 1.5
+    center_z: -0.35
+  steering:
+    knuckle_mass: 2.0
+    knuckle_inertia: [0.01, 0.01, 0.01]
+    joint_limit: 0.6
+    command_limit: 0.5
+  control:
+    cmd_topic: /cmd_vel
+    odom_topic: /odom
+    odom_frame: odom
+    base_frame: base_link
+    pose_rate: 30
