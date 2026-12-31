@@ -67,7 +67,6 @@ setup(
     entry_points={
         "console_scripts": [
             "vehicle_controller = vehicle_simulator.vehicle_controller:main",
-            "vehicle_control_gui = vehicle_simulator.vehicle_control_gui:main",
             "scene_publisher = vehicle_simulator.scene_publisher:main",
         ],
     },

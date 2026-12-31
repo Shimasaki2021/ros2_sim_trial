@@ -4,7 +4,7 @@
         {
             "label": "ROS2: Generate Vehicle Models",
             "type": "shell",
-            "command": "python3 src/vehicle_simulator/scripts/generate_vehicle_models.py",
+            "command": "source /opt/ros/jazzy/setup.bash && python3 src/vehicle_simulator/scripts/generate_vehicle_xacro.py",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "shell": {

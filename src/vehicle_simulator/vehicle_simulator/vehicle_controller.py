@@ -1,4 +1,7 @@
 import math
+import threading
+import tkinter as tk
+from tkinter import ttk
 
 import rclpy
 from rclpy.node import Node
@@ -10,15 +13,233 @@ from geometry_msgs.msg import Pose, PoseStamped, TransformStamped
 from rcl_interfaces.msg import SetParametersResult
 from nav_msgs.msg import Path
 
+class VehicleControlGUI:
+
+    def __init__(self, root):
+
+        self.root_ = root
+        self.root_.title("Vehicle Controller")
+        self.root_.geometry("350x320")
+        self.root_.resizable(False, False)
+
+        # Parameters
+        self.speed_ = 0.0
+        self.steering_angle_ = 0.0
+
+        # Step values
+        self.speed_step_ = 0.5
+        self.steering_step_ = 0.05
+
+        # Limits
+        self.min_speed_ = 0.0
+        self.max_speed_ = 10.0
+
+        self.min_steering_ = -0.5
+        self.max_steering_ = 0.5
+
+        # GUI variables
+        self.speed_var_ = tk.StringVar()
+        self.steering_var_ = tk.StringVar()
+        self.status_var_ = tk.StringVar(value="Ready")
+
+        self.create_widgets()
+        self.update_display()
+
+        self.root_.protocol(
+            "WM_DELETE_WINDOW",
+            self.on_close
+        )
+
+        return
+
+
+    def create_widgets(self):
+
+        # Current values
+        status_frame = ttk.LabelFrame(
+            self.root_,
+            text="Vehicle Status",
+            padding=10
+        )
+        status_frame.pack(
+            fill="x",
+            padx=15,
+            pady=10
+        )
+
+        ttk.Label(
+            status_frame,
+            textvariable=self.speed_var_,
+            font=("Arial", 14)
+        ).pack(pady=5)
+
+        ttk.Label(
+            status_frame,
+            textvariable=self.steering_var_,
+            font=("Arial", 14)
+        ).pack(pady=5)
+
+        # Speed control
+        speed_frame = ttk.LabelFrame(
+            self.root_,
+            text="Speed Control",
+            padding=10
+        )
+        speed_frame.pack(
+            fill="x",
+            padx=15,
+            pady=5
+        )
+
+        self.accel_button_ = ttk.Button(
+            speed_frame,
+            text="Accel (+)",
+            command=self.accel
+        )
+        self.accel_button_.pack(
+            side="left",
+            expand=True,
+            fill="x",
+            padx=5
+        )
+
+        self.brake_button_ = ttk.Button(
+            speed_frame,
+            text="Brake (-)",
+            command=self.brake
+        )
+        self.brake_button_.pack(
+            side="left",
+            expand=True,
+            fill="x",
+            padx=5
+        )
+
+        # Steering control
+        steering_frame = ttk.LabelFrame(
+            self.root_,
+            text="Steering Control",
+            padding=10
+        )
+        steering_frame.pack(
+            fill="x",
+            padx=15,
+            pady=5
+        )
+
+        self.left_button_ = ttk.Button(
+            steering_frame,
+            text="Left",
+            command=self.turn_left
+        )
+        self.left_button_.pack(
+            side="left",
+            expand=True,
+            fill="x",
+            padx=5
+        )
+
+        self.right_button_ = ttk.Button(
+            steering_frame,
+            text="Right",
+            command=self.turn_right
+        )
+        self.right_button_.pack(
+            side="left",
+            expand=True,
+            fill="x",
+            padx=5
+        )
+
+        # Connection status
+        ttk.Label(
+            self.root_,
+            textvariable=self.status_var_,
+            wraplength=320
+        ).pack(pady=10)
+
+        self.set_buttons_enabled(True)
+
+        return
+
+    def set_buttons_enabled(self, enabled):
+
+        state = "normal" if enabled else "disabled"
+
+        for button in (
+            self.accel_button_,
+            self.brake_button_,
+            self.left_button_,
+            self.right_button_
+        ):
+            button.configure(state=state)
+
+        return
+
+    def update_display(self):
+
+        self.speed_var_.set(
+            f"Speed: {self.speed_:.2f} m/s"
+        )
+
+        self.steering_var_.set(
+            f"Steering: {self.steering_angle_:.2f} rad"
+        )
+
+        return
+
+    def accel(self):
+        new_speed = min(
+            self.speed_ + self.speed_step_, # type: ignore
+            self.max_speed_
+        )
+        self.speed_ = new_speed
+
+        return
+
+    def brake(self):
+
+        new_speed = max(
+            self.speed_ - self.speed_step_, # type: ignore
+            self.min_speed_
+        )
+        self.speed_ = new_speed
+
+        return
+
+    def turn_left(self):
+
+        new_angle = min(
+            self.steering_angle_ + self.steering_step_, # type: ignore
+            self.max_steering_
+        )
+        self.steering_angle_ = new_angle
+
+        return
+
+    def turn_right(self):
+
+        new_angle = max(
+            self.steering_angle_ - self.steering_step_, # type: ignore
+            self.min_steering_
+        )
+        self.steering_angle_ = new_angle
+
+        return
+
+    def on_close(self):
+
+        self.root_.destroy()
+
 class VehicleController(Node):
 
-    def __init__(self):
+    def __init__(self, gui_win:VehicleControlGUI):
 
         super().__init__("vehicle_controller")
 
+        self.gui_win_ = gui_win
+
         # Parameters
-        self.declare_parameter("speed", 0.0)
-        self.declare_parameter("steering_angle", 0.0)
         self.declare_parameter("wheelbase", 2.5)
         self.declare_parameter("max_path_points", 2000)
         self.declare_parameter("min_distance", 0.05)
@@ -77,21 +298,7 @@ class VehicleController(Node):
         result.successful = True
 
         for param in params:
-
-            if param.name == 'speed':
-                if not math.isfinite(param.value):
-                    result.successful = False
-                    result.reason = 'Invalid speed'
-                    return result
-
-            elif param.name == 'steering_angle':
-                if not math.isfinite(param.value) or \
-                        abs(param.value) > 0.5:
-                    result.successful = False
-                    result.reason = 'Invalid steering angle'
-                    return result
-
-            elif param.name == 'wheelbase':
+            if param.name == 'wheelbase':
                 if not math.isfinite(param.value) or \
                         param.value <= 0.0:
                     result.successful = False
@@ -155,8 +362,8 @@ class VehicleController(Node):
 
     def control_loop(self):
 
-        speed = self.get_parameter("speed").value
-        steering = self.get_parameter("steering_angle").value
+        speed = self.gui_win_.speed_
+        steering = self.gui_win_.steering_angle_
         wheelbase = self.get_parameter("wheelbase").value
 
         if (speed is not None) and (steering is not None) and (wheelbase is not None):
@@ -175,19 +382,19 @@ class VehicleController(Node):
 
 def main(args=None):
 
+    # GUI作成
+    root = tk.Tk()
+    app = VehicleControlGUI(root)
+
+    # ROSノード作成
     rclpy.init(args=args)
+    node = VehicleController(app)
+    ros_thread = threading.Thread(target=rclpy.spin, args=(node,), daemon=True)
+    ros_thread.start()
 
-    node = VehicleController()
+    root.mainloop()
 
-    try:
-        rclpy.spin(node)
-
-    except KeyboardInterrupt:
-        pass
-
-    finally:
-        node.destroy_node()
-        rclpy.shutdown()
+    return
 
 
 if __name__ == '__main__':

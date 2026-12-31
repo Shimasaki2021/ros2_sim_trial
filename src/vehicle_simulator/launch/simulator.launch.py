@@ -92,12 +92,6 @@ def generate_launch_description():
                 }
             ]
         ),
-        Node(
-            package="vehicle_simulator",
-            executable="vehicle_control_gui",
-            name="vehicle_control_gui",
-            output="screen"
-        ),
 
         # Robot state publisher
         Node(

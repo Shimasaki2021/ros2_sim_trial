@@ -2,3 +2,5 @@ build/
 install/
 log/
 src/vehicle_simulator/vehicle_simulator/__pycache__/
+src/vehicle_simulator/models/vehicle/model.sdf
+src/vehicle_simulator/urdf/vehicle.urdf
