@@ -194,6 +194,7 @@ class VehicleControlGUI:
             self.max_speed_
         )
         self.speed_ = new_speed
+        self.update_display()
 
         return
 
@@ -204,6 +205,7 @@ class VehicleControlGUI:
             self.min_speed_
         )
         self.speed_ = new_speed
+        self.update_display()
 
         return
 
@@ -214,6 +216,7 @@ class VehicleControlGUI:
             self.max_steering_
         )
         self.steering_angle_ = new_angle
+        self.update_display()
 
         return
 
@@ -224,12 +227,13 @@ class VehicleControlGUI:
             self.min_steering_
         )
         self.steering_angle_ = new_angle
+        self.update_display()
 
         return
 
     def on_close(self):
-
         self.root_.destroy()
+        return
 
 class VehicleController(Node):
 
